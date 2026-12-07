@@ -17,6 +17,7 @@ The project also explores process improvement and policy implementation for the 
 - Findings and remediation action register.
 - Policies and standards workspace.
 - Clear human-review boundaries and simulation labels.
+- Browser-local persistence for AI use-case records.
 
 ## Framework references
 
@@ -38,9 +39,11 @@ A framework reference or control mapping does not, by itself, demonstrate compli
 
 ## Project status and limitations
 
-**Current status:** Initial interactive front-end prototype.
+**Current status:** Interactive front-end prototype with browser-local persistence for the AI use-case register.
 
-The current version uses fictional illustrative records held in browser memory. Records added through the use-case form reset when the browser page is refreshed. The application does not yet have a database, authentication, role-based access, persistent storage, document uploads or a live Claude/other model API connection.
+The AI use-case register saves changes in the browser's local storage, so records remain available after a page refresh in the same browser profile. This is local to that browser and device; it does not synchronise across users or devices. Clearing browser site data can remove these records.
+
+Other registers still use illustrative static data. The application does not yet have a shared database, authentication, role-based access, document uploads or a live Claude/other model API connection. Do not enter real customer, employee, confidential or otherwise sensitive organisational information.
 
 No AI-generated assessment, legal conclusion, compliance determination or risk rating is treated as authoritative. Any future AI-assisted output will require evidence traceability, human review and approval.
 
@@ -50,7 +53,7 @@ No AI-generated assessment, legal conclusion, compliance determination or risk r
 2. **Assessment workflow:** structured use-case intake, risk assessment, control mapping and evidence requests.
 3. **Process improvement:** current-state and future-state workflows, control checkpoints, ownership and implementation tracking.
 4. **AI-assisted features:** controlled evidence summarisation and draft recommendations, with source references, prompt controls and mandatory human review.
-5. **Persistence and access:** database, authentication, role-based permissions, audit logging and secure deployment.
+5. **Shared persistence and access:** connect a managed database, then add authentication, role-based permissions, audit logging and secure deployment.
 
 ## Disclaimer
 
