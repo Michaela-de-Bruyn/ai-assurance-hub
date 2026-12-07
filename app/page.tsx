@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type View =
   | "Overview"
@@ -20,6 +20,16 @@ type UseCase = {
   status: string;
   risk: string;
 };
+
+const USE_CASE_STORAGE_KEY = "ai-assurance-hub.use-cases.v1";
+
+function isUseCase(value: unknown): value is UseCase {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return ["id", "name", "function", "owner", "data", "status", "risk"].every(
+    (key) => typeof record[key] === "string",
+  );
+}
 
 const initialUseCases: UseCase[] = [
   {
@@ -149,6 +159,8 @@ function StatusPill({ children }: { children: string }) {
 export default function Home() {
   const [activeView, setActiveView] = useState<View>("Overview");
   const [useCases, setUseCases] = useState(initialUseCases);
+  const [storageReady, setStorageReady] = useState(false);
+  const [storageStatus, setStorageStatus] = useState("Loading saved records...");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
@@ -157,6 +169,34 @@ export default function Home() {
     owner: "",
     data: "Internal business information",
   });
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(USE_CASE_STORAGE_KEY);
+      if (stored !== null) {
+        const parsed: unknown = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setUseCases(parsed.filter(isUseCase));
+        } else {
+          setStorageStatus("Saved records were invalid. Demo records loaded.");
+        }
+      }
+    } catch {
+      setStorageStatus("Browser storage is unavailable. Changes may not persist.");
+    } finally {
+      setStorageReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    try {
+      window.localStorage.setItem(USE_CASE_STORAGE_KEY, JSON.stringify(useCases));
+      setStorageStatus("Saved in this browser");
+    } catch {
+      setStorageStatus("Could not save to this browser. Storage may be full or blocked.");
+    }
+  }, [useCases, storageReady]);
 
   const filteredUseCases = useMemo(
     () =>
@@ -382,7 +422,7 @@ export default function Home() {
                   </tbody>
                 </table>
               </div>
-              <div className="panel-footnote">Demo records are held in browser memory only. They will reset when this page is refreshed.</div>
+              <div className="panel-footnote">{storageStatus} · Records stay on this browser and are not shared across devices or users.</div>
             </section>
           ) : null}
 
